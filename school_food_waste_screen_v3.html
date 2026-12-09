@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>우리 학교 잔반 현황</title>
+<style>
+:root{
+ --bg:#08111f;--panel:#132238;--line:#30445f;--text:#fff;--muted:#bdcadd;
+ --red:#ff514d;--yellow:#ffd447;--green:#39cf83;--lime:#b8ed65;--low:#65c9e8;
+}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;min-height:100%;background:var(--bg);color:var(--text);font-family:Arial,"Noto Sans KR",sans-serif}
+body{overflow-x:hidden}
+.screen{width:min(100%,1800px);min-height:100vh;margin:auto;padding:clamp(12px,2vh,24px) clamp(14px,2.5vw,40px);display:flex;flex-direction:column;gap:clamp(10px,1.5vh,18px)}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:2px solid var(--line);padding-bottom:clamp(10px,1.5vh,18px)}
+.kicker{font-size:clamp(11px,1.1vw,17px);font-weight:900;letter-spacing:.17em;color:var(--yellow)}
+h1{font-size:clamp(27px,3.2vw,54px);line-height:1.05;margin:5px 0 0;font-weight:1000;letter-spacing:-.05em}
+.date{font-size:clamp(11px,1.1vw,16px);font-weight:700;color:var(--muted);white-space:nowrap}
+.main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.12fr) minmax(280px,.88fr);gap:clamp(12px,1.5vw,22px)}
+.panel{min-width:0;min-height:0;background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:clamp(13px,1.6vw,24px);display:flex;flex-direction:column}
+.panel-head{display:flex;justify-content:space-between;align-items:end;gap:10px}
+.panel h2{font-size:clamp(18px,1.8vw,28px);margin:0;font-weight:950}
+.hint{font-size:clamp(10px,.9vw,13px);color:var(--muted);margin:5px 0 0}
+.scale-label{font-size:clamp(10px,.9vw,13px);color:var(--muted);font-weight:800}
+.chart-wrap{flex:1;min-height:220px;display:flex;gap:8px;margin-top:12px;position:relative}
+.axis{width:30px;flex:none;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;padding:0 0 28px;color:#aebdd0;font-size:clamp(10px,.9vw,13px);font-weight:800}
+.columns{flex:1;min-width:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(6px,1.2vw,16px)}
+.col{min-width:0;display:flex;flex-direction:column;align-items:center}
+.bar-zone{height:calc(100% - 28px);width:100%;position:relative;border-bottom:2px solid #8292a8;background:repeating-linear-gradient(to top,transparent 0,transparent calc(20% - 1px),rgba(190,205,225,.17) calc(20% - 1px),rgba(190,205,225,.17) 20%);border-radius:8px 8px 0 0;display:flex;align-items:flex-end;justify-content:center}
+.bar{width:min(72%,68px);height:0;min-height:0;border-radius:10px 10px 0 0;position:relative;transition:height .5s ease;background:var(--lime);box-shadow:0 0 18px #ffffff18}
+.bar-value{position:absolute;top:-31px;left:50%;transform:translateX(-50%);font-size:clamp(13px,1.4vw,21px);font-weight:1000;white-space:nowrap}
+.day{height:28px;display:flex;align-items:end;justify-content:center;font-size:clamp(11px,1.05vw,16px);font-weight:900;white-space:nowrap}
+.empty{width:80%;height:100%;display:flex;align-items:center;justify-content:center;text-align:center;color:#aebdd0;font-size:clamp(9px,.9vw,12px);font-weight:800;border:2px dashed #536780;border-radius:8px}
+.legend{display:flex;flex-wrap:wrap;gap:7px 12px;margin-top:10px;justify-content:center}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:clamp(9px,.9vw,13px);font-weight:800;color:#e4ebf5;white-space:nowrap}
+.swatch{width:11px;height:11px;border-radius:3px;flex:none}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.stat{background:#0a1728;border:1px solid #30445f;border-radius:12px;padding:9px 12px}
+.stat span{display:block;font-size:clamp(10px,.9vw,13px);color:var(--muted);font-weight:800}
+.stat strong{display:block;font-size:clamp(20px,2vw,30px);margin-top:2px;font-weight:1000}
+.message{justify-content:space-between;text-align:center;background:linear-gradient(145deg,#20344f,#122238)}
+.message-kicker{color:var(--yellow);font-size:clamp(12px,1.1vw,17px);font-weight:950;letter-spacing:.1em}
+.animal{font-size:clamp(58px,7.5vw,112px);line-height:1;margin:clamp(8px,2vh,22px) 0}
+.message h2{font-size:clamp(21px,2.4vw,37px);line-height:1.3;letter-spacing:-.04em;margin:0 auto 10px;max-width:620px}
+.message p{font-size:clamp(13px,1.2vw,19px);line-height:1.5;color:#d5e0ee;margin:0 auto;max-width:600px}
+.dots{display:flex;justify-content:center;gap:7px;margin-top:15px}
+.dot{width:8px;height:8px;border-radius:9px;background:#6a7d96}.dot.active{width:23px;background:var(--yellow)}
+.callout{background:var(--yellow);color:#161307;border-radius:14px;text-align:center;padding:clamp(9px,1.4vh,15px);font-size:clamp(17px,2vw,29px);font-weight:1000;letter-spacing:-.03em}
+.controls{margin-top:2px}
+details{background:#111e30;border:1px solid var(--line);border-radius:13px;padding:10px 15px}
+summary{cursor:pointer;font-size:14px;font-weight:900}
+.form{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:12px}
+.form.custom{grid-template-columns:1fr 1fr}
+label{display:flex;flex-direction:column;gap:5px;color:var(--muted);font-size:12px;font-weight:800}
+input,textarea{min-width:0;width:100%;background:#081321;color:white;border:1px solid #526780;border-radius:8px;padding:8px;font:inherit}
+textarea{min-height:55px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+button{border:0;border-radius:8px;padding:9px 13px;background:var(--yellow);color:#171307;font-weight:900;cursor:pointer}
+button.alt{background:#3a506d;color:#fff}
+.note{font-size:11px;color:#9eafc4;line-height:1.4;margin:8px 0 0}
+body.full .controls{display:none}
+@media(max-width:800px){.main{grid-template-columns:1fr}.message{min-height:270px}.chart-wrap{min-height:260px}}
+@media(max-height:650px) and (min-width:801px){
+ .screen{padding-top:9px;padding-bottom:9px;gap:8px}
+ header{padding-bottom:8px}
+ h1{font-size:clamp(25px,2.6vw,40px)}
+ .main{gap:10px}
+ .panel{padding:12px}
+ .chart-wrap{min-height:170px;margin-top:6px}
+ .animal{font-size:clamp(48px,5vw,75px);margin:5px 0}
+ .message h2{font-size:clamp(18px,1.8vw,27px);margin-bottom:6px}
+ .message p{font-size:clamp(11px,1vw,15px)}
+ .callout{padding:7px;font-size:clamp(15px,1.5vw,22px)}
+ .stats{margin-top:7px}
+ .legend{margin-top:6px}
+}
+</style>
+</head>
+<body>
+<div class="screen">
+<header>
+ <div><div class="kicker">STOP FOOD WASTE</div><h1>오늘의 잔반, 줄이고 있나요?</h1></div>
+ <div class="date" id="date"></div>
+</header>
+<main class="main">
+ <section class="panel">
+  <div class="panel-head"><div><h2>요일별 잔반 높이</h2><p class="hint">세로 막대그래프 · 최대 50cm</p></div><div class="scale-label">기준: 0–50cm</div></div>
+  <div class="chart-wrap">
+   <div class="axis"><span>50</span><span>40</span><span>30</span><span>20</span><span>10</span><span>0</span></div>
+   <div class="columns" id="columns"></div>
+  </div>
+  <div class="legend">
+   <div class="legend-item"><i class="swatch" style="background:var(--red)"></i>45cm 초과</div>
+   <div class="legend-item"><i class="swatch" style="background:var(--yellow)"></i>40cm 초과~45cm</div>
+   <div class="legend-item"><i class="swatch" style="background:var(--green)"></i>30~40cm</div>
+   <div class="legend-item"><i class="swatch" style="background:var(--lime)"></i>20~30cm</div>
+   <div class="legend-item"><i class="swatch" style="background:var(--low)"></i>20cm 미만</div>
+  </div>
+  <div class="stats">
+   <div class="stat"><span>입력된 잔반 높이 합계</span><strong class="orange" id="total">85cm</strong></div>
+   <div class="stat"><span>최근 기록 변화</span><strong class="green" id="change">▼ 5cm</strong></div>
+  </div>
+ </section>
+ <section class="panel message">
+  <div>
+   <div class="message-kicker">🌏 오늘의 환경 메시지</div>
+   <div class="animal" id="animal">🐧</div>
+   <h2 id="messageTitle">우리가 버린 한 끼, 지구가 아파해요.</h2>
+   <p id="messageDesc">음식이 식탁에 오르기까지 물과 에너지, 땅과 사람의 노력이 필요합니다.</p>
+  </div>
+  <div class="dots" id="dots"></div>
+ </section>
+</main>
+<div class="callout">먹을 만큼만 받고, 받은 음식은 남김없이!</div>
+<section class="controls">
+ <details>
+  <summary>⚙️ 관리자 설정 · 잔반 데이터와 문구 수정</summary>
+  <div class="form" id="inputs"></div>
+  <div class="form custom">
+   <label>추가할 메시지<textarea id="customTitle" placeholder="예: 우리가 버린 한 끼, 지구가 아파해요."></textarea></label>
+   <label>보조 설명<textarea id="customDesc" placeholder="예: 먹을 만큼만 받고 남김없이 먹어요."></textarea></label>
+  </div>
+  <div class="actions">
+   <button onclick="applyChanges()">변경 내용 적용</button>
+   <button class="alt" onclick="togglePause()" id="pauseButton">자동 문구 멈춤</button>
+   <button class="alt" onclick="toggleFullscreen()">전체 화면</button>
+   <button class="alt" onclick="resetAll()">초기화</button>
+  </div>
+  <p class="note">색상 기준: 45cm 초과 빨강 / 40cm 초과~45cm 노랑 / 30~40cm 초록 / 20~30cm 연두 / 20cm 미만 파랑. 그래프는 항상 50cm를 최대 높이로 표시합니다. 50cm를 넘는 값은 막대 높이를 50cm에 맞춰 표시하고 실제 수치는 위에 표시합니다.</p>
+ </details>
+</section>
+</div>
+<script>
+const initialData=[
+ {day:"월요일",value:45},{day:"화요일",value:40},
+ {day:"수요일",value:null},{day:"목요일",value:null},{day:"금요일",value:null}
+];
+const initialMessages=[
+ {emoji:"🐧",title:"우리가 버린 한 끼, 지구가 아파해요.",desc:"음식이 식탁에 오르기까지 물과 에너지, 땅과 사람의 노력이 필요합니다."},
+ {emoji:"🐻‍❄️",title:"북극곰이 살아갈 환경을 함께 지켜요.",desc:"음식물 쓰레기를 줄이는 것은 지구의 자원을 아끼는 실천입니다."},
+ {emoji:"🐢",title:"바다거북이 살아갈 깨끗한 바다를 지켜주세요.",desc:"쓰레기를 줄이는 작은 습관부터 환경을 지킬 수 있습니다."},
+ {emoji:"🐝",title:"작은 생명들이 살아갈 자연을 지켜주세요.",desc:"음식을 낭비하지 않는 행동으로 소중한 자원을 아껴요."},
+ {emoji:"🌳",title:"음식은 쓰레기가 되기 전에 소중한 한 끼입니다.",desc:"먹을 만큼만 받고, 남김없이 먹는 습관을 실천해요."}
+];
+let data=initialData.map(x=>({...x})),messages=initialMessages.map(x=>({...x})),messageIndex=0,paused=false;
+document.getElementById("date").textContent=new Intl.DateTimeFormat("ko-KR",{dateStyle:"full"}).format(new Date());
+function colorFor(v){if(v>45)return "var(--red)";if(v>40)return "var(--yellow)";if(v>=30)return "var(--green)";if(v>=20)return "var(--lime)";return "var(--low)"}
+function renderChart(){
+ const columns=document.getElementById("columns");
+ columns.innerHTML=data.map((item,i)=>{
+  if(item.value===null)return `<div class="col"><div class="bar-zone"><div class="empty">미입력</div></div><div class="day">${item.day}</div></div>`;
+  const safe=Math.max(0,Number(item.value)||0),height=Math.min(50,safe)/50*100;
+  return `<div class="col"><div class="bar-zone"><div class="bar" style="height:${height}%;background:${colorFor(safe)}"><span class="bar-value">${safe}cm</span></div></div><div class="day">${item.day}</div></div>`;
+ }).join("");
+ const recorded=data.filter(x=>x.value!==null).map(x=>x.value);
+ document.getElementById("total").textContent=recorded.reduce((a,b)=>a+b,0)+"cm";
+ const change=document.getElementById("change");
+ if(recorded.length>=2){const diff=recorded.at(-1)-recorded.at(-2);change.textContent=(diff>0?"▲ ":diff<0?"▼ ":"— ")+Math.abs(diff)+"cm";change.className=diff>0?"":"green";if(diff>0)change.style.color="var(--red)";else change.style.color="var(--green)"}
+ else{change.textContent="비교 데이터 없음";change.style.color="var(--muted)"}
+}
+function renderInputs(){
+ document.getElementById("inputs").innerHTML=data.map((x,i)=>`<label>${x.day} 잔반 높이 (cm)<input type="number" min="0" step="1" id="value${i}" placeholder="미입력" value="${x.value===null?"":x.value}"></label>`).join("");
+}
+function renderMessage(){
+ const m=messages[messageIndex%messages.length];
+ document.getElementById("animal").textContent=m.emoji;
+ document.getElementById("messageTitle").textContent=m.title;
+ document.getElementById("messageDesc").textContent=m.desc;
+ document.getElementById("dots").innerHTML=messages.map((_,i)=>`<span class="dot ${i===messageIndex?"active":""}"></span>`).join("");
+}
+function applyChanges(){
+ data=data.map((x,i)=>{const v=document.getElementById("value"+i).value;return {...x,value:v===""?null:Math.max(0,Number(v))}});
+ const title=document.getElementById("customTitle").value.trim(),desc=document.getElementById("customDesc").value.trim();
+ if(title){messages=messages.filter(m=>!m.custom);messages.push({emoji:"🌍",title,desc:desc||"먹을 만큼만 받고 남김없이 먹는 습관을 실천해요.",custom:true})}
+ messageIndex=0;renderChart();renderMessage();
+}
+function togglePause(){paused=!paused;document.getElementById("pauseButton").textContent=paused?"자동 문구 시작":"자동 문구 멈춤"}
+function toggleFullscreen(){if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()}
+document.addEventListener("fullscreenchange",()=>document.body.classList.toggle("full",!!document.fullscreenElement));
+function resetAll(){data=initialData.map(x=>({...x}));messages=initialMessages.map(x=>({...x}));messageIndex=0;document.getElementById("customTitle").value="";document.getElementById("customDesc").value="";renderInputs();renderChart();renderMessage()}
+renderInputs();renderChart();renderMessage();
+setInterval(()=>{if(!paused){messageIndex=(messageIndex+1)%messages.length;renderMessage()}},7000);
+</script>
+</body>
+</html>
